@@ -31,9 +31,9 @@ describe('polyfillRandomUUID', () => {
     const result = polyfillRandomUUID()
 
     expect(result).toBe('native')
-    // The native function is still the active implementation (the spy is the
-    // current method because we installed it, but polyfill did not replace it).
-    expect(typeof globalThis.crypto.randomUUID).toBe('function')
+    // The native function is still the active implementation: the spy (which
+    // wraps the original) is still installed, not a polyfill replacement.
+    expect(globalThis.crypto.randomUUID).toBe(spy)
     expect(spy).not.toHaveBeenCalled()
   })
 
