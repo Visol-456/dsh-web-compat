@@ -1,0 +1,9 @@
+# Bundle layer contributed by @visol-456/dsh-web-compat.
+#
+# Declared via package.json `dsh.bundle` so `dsh plugin add @visol-456/dsh-web-compat`
+# activates this plugin as a profile layer automatically. The client half
+# polyfills crypto.randomUUID on non-secure contexts (plain-http LAN access)
+# at bundle load time and shows the context status in Settings > Web 兼容.
+- insert:
+    - id: web-compat
+      name: '@visol-456/dsh-web-compat'
