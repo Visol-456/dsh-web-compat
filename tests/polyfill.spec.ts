@@ -56,6 +56,32 @@ describe('polyfillRandomUUID', () => {
     expect(first).not.toBe(second)
   })
 
+  it('keeps Crypto this binding for native-like getRandomValues', () => {
+    rememberCrypto()
+    // Simulate a real Web Crypto method: it throws Illegal invocation when
+    // called without a Crypto receiver.
+    const getRandomValues = function (this: unknown, bytes: Uint8Array): Uint8Array {
+      if (this === undefined || this === null) {
+        throw new TypeError('Illegal invocation')
+      }
+      for (let index = 0; index < bytes.length; index += 1) {
+        bytes[index] = (index * 17 + 3) & 0xff
+      }
+      return bytes
+    }
+    const mockCrypto = { getRandomValues }
+    Object.defineProperty(globalThis, 'crypto', { configurable: true, value: mockCrypto })
+
+    const result = polyfillRandomUUID()
+
+    expect(result).toBe('polyfilled')
+    expect(typeof mockCrypto.randomUUID).toBe('function')
+    expect(() => mockCrypto.randomUUID()).not.toThrow()
+    expect(mockCrypto.randomUUID()).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+    )
+  })
+
   it('returns unavailable without throwing when neither API exists', () => {
     rememberCrypto()
     Object.defineProperty(globalThis, 'crypto', { configurable: true, value: undefined })

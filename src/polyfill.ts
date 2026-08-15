@@ -53,10 +53,17 @@ export function polyfillRandomUUID(): RandomUUIDSource {
   }
 
   const getRandomValues = cryptoObject.getRandomValues
+  if (typeof getRandomValues !== 'function') {
+    return 'unavailable'
+  }
+  // Native Web Crypto methods require `this` to be the Crypto instance.
+  // Binding here avoids "TypeError: Illegal invocation" when the polyfilled
+  // randomUUID is called from the official UI.
+  const boundGetRandomValues = getRandomValues.bind(cryptoObject)
 
   const randomUUID = (): string => {
     const bytes = new Uint8Array(16)
-    getRandomValues(bytes)
+    boundGetRandomValues(bytes)
     return uuidv4FromBytes(bytes)
   }
 
